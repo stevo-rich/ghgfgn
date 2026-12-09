@@ -98,7 +98,7 @@
     $("tChecked").textContent = d.checked_at || "–";
 
     statusEl.className = "status " + (d.reads_as_target ? "pass" : "fail");
-    $("statusLabel").textContent = d.reads_as_target ? "Reads as Boise, ID, US ✓" : "Does NOT read as Boise ✓";
+    $("statusLabel").textContent = d.reads_as_target ? "Reads as Boise, ID, US ✓" : "Does NOT read as Boise ✗";
     $("statusDetail").textContent = `City: ${d.city || "?"} · Region: ${d.region || "?"} · Country: ${d.country || "?"}`;
 
     const line = document.createElement("div");

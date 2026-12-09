@@ -14,7 +14,12 @@ geo-testing and lawful access. Built for use with any proxy app on a phone
 
 ## The live checker (deployed on your Vercel)
 
-**URL: `https://boise-ip-checker.vercel.app`**
+**URL: `https://boise-ip-checker-puce.vercel.app`** (public — no login needed)
+
+> Note: the team's Deployment Protection (SSO) locks the standard
+> `boise-ip-checker-stevo-s-projects1.vercel.app` alias behind a Vercel login.
+> If you want that alias open too, switch **Deployment Protection → Disabled**
+> in the project settings on your Vercel dashboard.
 
 Open it from your phone (with the proxy/VPN connected) and it shows:
 
@@ -25,7 +30,7 @@ Open it from your phone (with the proxy/VPN connected) and it shows:
 API endpoint for scripted checks (works with `curl -x`):
 
 ```
-GET https://boise-ip-checker.vercel.app/api/whoami
+GET https://boise-ip-checker-puce.vercel.app/api/whoami
 → { "ip": …, "city": "Boise", "region": "ID", "country": "US",
     "reads_as_target": true, … }
 ```
@@ -35,7 +40,7 @@ Repeatable loop from any machine:
 ```bash
 while :; do
   curl -sx http://USER:PASS@HOST:PORT \
-    https://boise-ip-checker.vercel.app/api/whoami | grep -o '"reads_as_target":[a-z]*'
+    https://boise-ip-checker-puce.vercel.app/api/whoami | grep -o '"reads_as_target":[a-z]*'
   sleep 5
 done
 ```
