@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Boise Exit Checker</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: #0b1220; color: #e6edf7;
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .card {
+    width: min(560px, 92vw); background: #121a2b; border: 1px solid #22304d;
+    border-radius: 16px; padding: 28px; box-shadow: 0 18px 50px rgba(0,0,0,.45);
+  }
+  h1 { font-size: 1.25rem; margin: 0 0 4px; }
+  .sub { color: #8fa3c1; font-size: .9rem; margin-bottom: 20px; }
+  .target {
+    background: #0e2a4d; border: 1px solid #1f4c86; color: #9dc7ff;
+    padding: 10px 14px; border-radius: 10px; font-size: .92rem; margin-bottom: 18px;
+  }
+  .status {
+    display: flex; align-items: center; gap: 14px; padding: 18px;
+    border-radius: 12px; margin-bottom: 18px; border: 1px solid #2a3a58; background: #16213a;
+  }
+  .dot { width: 18px; height: 18px; border-radius: 50%; background: #6b7a95; flex: none; }
+  .status.pass .dot { background: #2ecc71; box-shadow: 0 0 12px #2ecc7188; }
+  .status.fail .dot { background: #e74c3c; box-shadow: 0 0 12px #e74c3c88; }
+  .status .label { font-size: 1.05rem; font-weight: 600; }
+  .status .detail { color: #9db1cd; font-size: .85rem; font-weight: 400; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+  td { padding: 7px 4px; border-bottom: 1px solid #22304d; font-size: .92rem; }
+  td:first-child { color: #8fa3c1; width: 42%; }
+  td:last-child { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
+  .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  button {
+    flex: 1; min-width: 130px; padding: 12px 14px; border-radius: 10px; border: 1px solid #2b5ea8;
+    background: #1c4ed8; color: white; font-size: .95rem; font-weight: 600; cursor: pointer;
+  }
+  button.secondary { background: #16213a; color: #9dc7ff; }
+  button:disabled { opacity: .55; cursor: default; }
+  .log { margin-top: 16px; font-size: .82rem; color: #8fa3c1; max-height: 160px; overflow-y: auto; }
+  .log div { padding: 2px 0; font-family: ui-monospace, Menlo, monospace; }
+  .ok { color: #2ecc71; } .bad { color: #e74c3c; }
+  footer { margin-top: 16px; color: #5c6f8c; font-size: .75rem; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Boise Exit Checker</h1>
+  <div class="sub">Verify what location your connection reports</div>
+
+  <div class="target">TARGET: <strong>Boise, Idaho, USA</strong> (region ID, country US)</div>
+
+  <div class="status" id="status">
+    <div class="dot"></div>
+    <div>
+      <div class="label" id="statusLabel">Checking…</div>
+      <div class="detail" id="statusDetail">Contacting checker</div>
+    </div>
+  </div>
+
+  <table>
+    <tr><td>Exit IP</td><td id="tIp">–</td></tr>
+    <tr><td>City</td><td id="tCity">–</td></tr>
+    <tr><td>Region</td><td id="tRegion">–</td></tr>
+    <tr><td>Country</td><td id="tCountry">–</td></tr>
+    <tr><td>Coordinates</td><td id="tCoords">–</td></tr>
+    <tr><td>Timezone</td><td id="tTimezone">–</td></tr>
+    <tr><td>Checked at</td><td id="tChecked">–</td></tr>
+  </table>
+
+  <div class="btns">
+    <button id="once">Test again</button>
+    <button id="repeat" class="secondary">Repeat test ×10</button>
+  </div>
+
+  <div class="log" id="log"></div>
+  <footer>Geo values come from the edge network that received your request. Compare with a second source if precision matters.</footer>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const statusEl = $("status");
+
+  async function once(label) {
+    const r = await fetch("/api/whoami", { cache: "no-store" });
+    const d = await r.json();
+    $("tIp").textContent = d.ip || "–";
+    $("tCity").textContent = d.city || "–";
+    $("tRegion").textContent = d.region || "–";
+    $("tCountry").textContent = d.country || "–";
+    $("tCoords").textContent = d.latitude && d.longitude ? `${d.latitude}, ${d.longitude}` : "–";
+    $("tTimezone").textContent = d.timezone || "–";
+    $("tChecked").textContent = d.checked_at || "–";
+
+    statusEl.className = "status " + (d.reads_as_target ? "pass" : "fail");
+    $("statusLabel").textContent = d.reads_as_target ? "Reads as Boise, ID, US ✓" : "Does NOT read as Boise ✓";
+    $("statusDetail").textContent = `City: ${d.city || "?"} · Region: ${d.region || "?"} · Country: ${d.country || "?"}`;
+
+    const line = document.createElement("div");
+    const t = new Date().toLocaleTimeString();
+    line.innerHTML = label
+      ? `${t} ${d.reads_as_target ? '<span class="ok">PASS</span>' : '<span class="bad">FAIL</span>'} ${d.ip} → ${d.city || "?"}, ${d.region || "?"}, ${d.country || "?"}`
+      : `${t} → ${d.city || "?"}, ${d.region || "?"}, ${d.country || "?"}`;
+    $("log").prepend(line);
+    return d;
+  }
+
+  $("once").addEventListener("click", () => once(true));
+  $("repeat").addEventListener("click", async () => {
+    const btn = $("repeat");
+    btn.disabled = true;
+    let pass = 0;
+    for (let i = 0; i < 10; i++) {
+      try {
+        const d = await once(true);
+        if (d.reads_as_target) pass++;
+      } catch (e) {
+        const line = document.createElement("div");
+        line.innerHTML = `<span class="bad">ERROR</span> ${e}`;
+        $("log").prepend(line);
+      }
+      await new Promise((r) => setTimeout(r, 700));
+    }
+    const line = document.createElement("div");
+    line.innerHTML = `<strong>Result: ${pass}/10 reads as Boise</strong>`;
+    $("log").prepend(line);
+    btn.disabled = false;
+  });
+
+  once(false);
+</script>
+</body>
+</html>

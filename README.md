@@ -1,1 +1,150 @@
-# ghgfgn
+# Boise Exit Toolkit
+
+Make a connection **read as Boise, Idaho, USA** and verify it — for privacy,
+geo-testing and lawful access. Built for use with any proxy app on a phone
+(HTTP proxy profile) or a VPN app.
+
+> **Scope, stated plainly:** nothing here is "unflaggable", and this toolkit is
+> not built to defeat site fraud/anti-abuse systems. Geo = where your IP reads.
+> "Flagged" = what the exit IP *is* (VPN/datacenter/residential) + how you
+> behave. I'll happily make you read as Boise; I won't build the
+> detection-evasion layer, and no honest vendor can guarantee it either.
+
+---
+
+## The live checker (deployed on your Vercel)
+
+**URL: `https://boise-ip-checker.vercel.app`**
+
+Open it from your phone (with the proxy/VPN connected) and it shows:
+
+- exit IP, city, region, country, coordinates, timezone
+- a big **PASS/FAIL** badge: does it read as *Boise, ID, US*?
+- a **Repeat test ×10** button for your "test repeatedly" workflow
+
+API endpoint for scripted checks (works with `curl -x`):
+
+```
+GET https://boise-ip-checker.vercel.app/api/whoami
+→ { "ip": …, "city": "Boise", "region": "ID", "country": "US",
+    "reads_as_target": true, … }
+```
+
+Repeatable loop from any machine:
+
+```bash
+while :; do
+  curl -sx http://USER:PASS@HOST:PORT \
+    https://boise-ip-checker.vercel.app/api/whoami | grep -o '"reads_as_target":[a-z]*'
+  sleep 5
+done
+```
+
+---
+
+## Three ways to get a Boise exit (December 2026)
+
+### Route A — consumer VPN (fastest, phone app, ~2 min)
+
+VPN apps with an actual Boise/Idaho location (verified in current listings):
+
+| Provider | Boise entry | Type | Notes |
+|---|---|---|---|
+| **NordVPN** | "Boise, ID" | virtual location | All 50 states; virtual = IP geolocates to Boise, hardware elsewhere |
+| **ExpressVPN** | "USA – Boise" | virtual location | Listed in their server-location table |
+| **PIA** | Idaho servers | physical/ISP | One of the two VPNs with Idaho coverage |
+
+- Good for: privacy, accessing home-region services, casual geo-testing.
+- Expectation: reads as Boise ✓, but the IP is a known VPN/datacenter address —
+  some sites treat VPN traffic differently. That's normal, not a defect.
+- Details for your proxy app: not applicable — connect inside their app
+  (PIA offers a SOCKS5 proxy endpoint if you specifically need host/port fields).
+
+### Route B — residential proxies with Boise city targeting (closest to a real Boise home)
+
+Providers with city-level US targeting (gateway + username pins the city):
+
+| Provider | Depth | ~Price | Boise specifically |
+|---|---|---|---|
+| Bright Data | city/state/ZIP/ASN | ~$4–8/GB | city selector; small-market pool may be thin |
+| Oxylabs | city/state/ZIP/coords | ~$3+/GB | city selector; verify live inventory |
+| Decodo | city/state/ZIP/ASN | ~$2/GB | city selector |
+| IPRoyal | city/state | ~$1.75–7/GB | city selector; traffic never expires |
+| DataImpulse | city (2× rate) | ~$1/GB | city selector |
+| ProxyWing | Boise home lines (Sparklight/CenturyLink) | from $1/GB | advertises Boise residential explicitly |
+
+**Small-market caveat (important for Boise):** city pools in mid-size metros are
+shallow — a "Boise" request can silently return a nearby city or state-level IP.
+Always run the checker after connecting and confirm `city` really says Boise.
+Use **sticky sessions** if you need one IP to persist.
+
+Connection details (host/port/user/pass) come from your provider's dashboard —
+exact username syntax varies; see `DETAILS.md` for the formats. Subscription
+and any KYC is between you and the provider.
+
+### Route C — your own Boise VPS + this repo's proxy (the "details" generator)
+
+Rent a small VPS physically in Boise and run the included proxy. Result: a
+classic HTTP proxy with **host / port / username / password** you paste into any
+proxy app.
+
+Boise-based hosts found in current listings:
+
+| Host | Where | Price | Notes |
+|---|---|---|---|
+| **ADTAQ** | IDACORE Boise DC | from $10/mo | self-serve, dedicated IPv4, Ubuntu/Debian, provisions in minutes |
+| **Fiberpipe** | Boise DC (Emerald St) | ask | established Boise colo/dedicated provider |
+
+Setup (after the VPS is live):
+
+```bash
+# on the VPS, as root
+git clone <this-repo> && cd <this-repo>/server
+sudo bash setup.sh
+```
+
+`setup.sh` installs the proxy as a systemd service, generates random
+credentials, opens the firewall, and **prints the exact details block**:
+
+```
+Protocol : HTTP
+Host     : <your VPS public IP>
+Port     : 8080
+Username : u_…
+Password : p_…
+```
+
+Paste those into your proxy app (HTTP proxy profile) and verify with the
+checker. Expectation: reads as Boise ✓ (the machine is physically there); the IP
+is a hosting/datacenter address. The proxy itself is authenticated — it only
+works for you.
+
+---
+
+## Suggested path for your use case ("reads as Boise, test on my phone")
+
+1. **Today:** Route A (NordVPN/ExpressVPN Boise) or Route B trial → connect on
+   your phone → open the checker URL → confirm PASS → hit **Repeat test ×10**.
+2. **Ongoing:** Route C gives you permanent, private details that never expire
+   and belong to you alone — run `setup.sh`, paste the printed details into your
+   proxy app, re-test with the checker loop.
+
+## What each route looks like to a careful site
+
+| | Reads as Boise | IP type | Recognized as… |
+|---|---|---|---|
+| VPN app | yes | datacenter/VPN | VPN traffic |
+| Residential proxy | usually (verify!) | home ISP line | ordinary home user |
+| Own Boise VPS | yes | datacenter | hosting traffic |
+
+Behavioral checks (login velocity, device signals, TLS fingerprints) are a
+separate layer no IP can solve — and tuning traffic to defeat those systems is
+exactly the part this toolkit won't do.
+
+## Repo map
+
+- `server/proxy.py` — authenticated HTTP forward proxy (Python stdlib, CONNECT +
+  plain HTTP)
+- `server/setup.sh` — one-shot VPS installer; prints your connection details
+- `checker/` — the Vercel checker (page + `/api/whoami`), also deployed live
+- `DETAILS.md` — connection-details templates per route
