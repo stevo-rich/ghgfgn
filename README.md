@@ -35,6 +35,10 @@ GET https://boise-ip-checker-puce.vercel.app/api/whoami
     "reads_as_target": true, … }
 ```
 
+Want **anywhere in the USA** instead of Boise specifically? Append `?target=us`
+to the page or API — `https://boise-ip-checker-puce.vercel.app/?target=us` — and
+any US exit passes.
+
 Repeatable loop from any machine:
 
 ```bash
@@ -133,6 +137,33 @@ works for you.
 2. **Ongoing:** Route C gives you permanent, private details that never expire
    and belong to you alone — run `setup.sh`, paste the printed details into your
    proxy app, re-test with the checker loop.
+
+## Zero-budget options ($0, no card)
+
+"No money, and anywhere in the USA" is very doable:
+
+| Option | What you get | Limits |
+|---|---|---|
+| **Proton VPN Free** | Whole-device US exit — the United States is one of the 10 free countries. Phone apps. **No credit card**, just an email signup. No data cap | 1 device, "medium" speed |
+| **Windscribe Free** | US servers on the free plan, phone apps, no ads | 10GB/mo with a confirmed email (2GB without) |
+
+Setup (identical for both): install the app → create the free account → connect
+to a **United States** server → open
+`https://boise-ip-checker-puce.vercel.app/?target=us` on the phone → **Repeat
+test ×10** → expect 10/10 PASS.
+
+**Do not use "free proxy lists"** (pub-proxy lists, "free socks5" Telegram
+channels): those addresses are shared by thousands, blocked nearly everywhere,
+and a large share are operated to steal logins — every http:// site you visit
+through them is visible to the operator. A free VPN from a real company beats a
+stolen proxy every time.
+
+**The $0-forever upgrade** (needs any bank card for identity verification only —
+it is never charged): Oracle Cloud **Always Free** runs a micro VM forever in a
+US region (Ashburn / Phoenix / San Jose / Chicago), 10TB egress/month. Run
+`server/setup.sh` on it and you get your own private US HTTP + SOCKS5 details —
+the full Route C setup at zero cost. Google Cloud's always-free e2-micro is a
+similar option.
 
 ## What each route looks like to a careful site
 

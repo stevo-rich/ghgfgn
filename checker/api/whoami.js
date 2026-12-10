@@ -1,6 +1,7 @@
 // GET /api/whoami — reports how your exit connection "reads" to us:
-// public IP, geolocation (from Vercel's edge), and whether it matches
-// the target: Boise, Idaho, USA. Used to verify a Boise proxy exit.
+// public IP, geolocation (from Vercel's edge), and whether it matches the
+// target. Default target: Boise, Idaho (city-level). Append ?target=us to
+// accept anywhere in the USA.
 export default function handler(req, res) {
   const h = req.headers || {};
   const fwd = String(h["x-forwarded-for"] || "");
@@ -18,17 +19,22 @@ export default function handler(req, res) {
   const longitude = h["x-vercel-ip-longitude"] || null;
   const timezone = h["x-vercel-ip-timezone"] || null;
 
-  const target = {
-    label: "Boise, Idaho, USA",
-    city: "Boise",
-    region: "ID",
-    country: "US",
-  };
-  const reads_as_target =
+  const mode =
+    req.query && String(req.query.target || "").toLowerCase() === "us"
+      ? "us"
+      : "city";
+  const target =
+    mode === "us"
+      ? { label: "Anywhere in the USA", city: null, region: null, country: "US" }
+      : { label: "Boise, Idaho, USA", city: "Boise", region: "ID", country: "US" };
+
+  const reads_as_us = country === "US";
+  const reads_boise =
     country === "US" &&
     region === "ID" &&
     !!city &&
     city.toLowerCase().includes("boise");
+  const reads_as_target = mode === "us" ? reads_as_us : reads_boise;
 
   res.setHeader("Cache-Control", "no-store");
   res.status(200).json({
@@ -39,8 +45,11 @@ export default function handler(req, res) {
     latitude,
     longitude,
     timezone,
+    mode,
     target,
+    reads_as_us,
     reads_as_target,
+    pass: reads_as_target,
     checked_at: new Date().toISOString(),
   });
 }
