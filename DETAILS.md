@@ -19,14 +19,23 @@ format, protocol `SOCKS5`. Use whatever your app and provider support.
 
 ## Route A — self-hosted VPS (details are generated for you)
 
-Run `server/setup.sh` on the VPS. It prints this block, fully filled in:
+Run `server/setup.sh` on the VPS. It installs **both** an HTTP proxy and a
+SOCKS5 proxy (same credentials) and prints this block, fully filled in:
 
 ```
-Protocol : HTTP
-Host     : <public IP of your Boise VPS>
-Port     : 8080
-Username : u_xxxxxxxxxxxx
-Password : p_xxxxxxxxxxxxxxxxxxxx
+Profile 1 — HTTP proxy:
+  Protocol : HTTP
+  Host     : <public IP of your Boise VPS>
+  Port     : 8080
+  Username : u_xxxxxxxxxxxx
+  Password : p_xxxxxxxxxxxxxxxxxxxx
+
+Profile 2 — SOCKS5 proxy (same credentials):
+  Protocol : SOCKS5
+  Host     : <public IP of your Boise VPS>
+  Port     : 1080
+  Username : u_xxxxxxxxxxxx
+  Password : p_xxxxxxxxxxxxxxxxxxxx
 ```
 
 Credentials live in `/etc/boise-proxy.env` on the server (rotate them any time

@@ -108,15 +108,15 @@ git clone <this-repo> && cd <this-repo>/server
 sudo bash setup.sh
 ```
 
-`setup.sh` installs the proxy as a systemd service, generates random
-credentials, opens the firewall, and **prints the exact details block**:
+`setup.sh` installs **two** proxy services (HTTP :8080 and SOCKS5 :1080),
+generates random credentials shared by both, opens the firewall, and
+**prints the exact details block** to paste into your proxy app (a "HTTP"
+profile and a "SOCKS5" profile with the same host/user/pass):
 
 ```
-Protocol : HTTP
-Host     : <your VPS public IP>
-Port     : 8080
-Username : u_…
-Password : p_…
+Profile 1 — HTTP:   Protocol: HTTP    Host: <your VPS IP>  Port: 8080
+Profile 2 — SOCKS5: Protocol: SOCKS5  Host: <your VPS IP>  Port: 1080
+Username: u_…   Password: p_…   (same for both)
 ```
 
 Paste those into your proxy app (HTTP proxy profile) and verify with the
@@ -150,6 +150,8 @@ exactly the part this toolkit won't do.
 
 - `server/proxy.py` — authenticated HTTP forward proxy (Python stdlib, CONNECT +
   plain HTTP)
+- `server/socks5.py` — authenticated SOCKS5 proxy (Python stdlib, RFC 1928/1929)
 - `server/setup.sh` — one-shot VPS installer; prints your connection details
+  for both proxies
 - `checker/` — the Vercel checker (page + `/api/whoami`), also deployed live
 - `DETAILS.md` — connection-details templates per route
