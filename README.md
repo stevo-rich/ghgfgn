@@ -165,6 +165,24 @@ US region (Ashburn / Phoenix / San Jose / Chicago), 10TB egress/month. Run
 the full Route C setup at zero cost. Google Cloud's always-free e2-micro is a
 similar option.
 
+### Free cloud VMs (to run the full proxy setup)
+
+| Cloud | What's free | Card? | Usable as the proxy host? |
+|---|---|---|---|
+| **AWS free plan** (new accounts) | $100 credit for 6 months, EC2 t3.micro+, US regions | **Usually not required** for new customers | ✅ best no-card option while the credit lasts |
+| **Azure for Students** | $100 credit, 12 months, **renewable** | **None** — school email + age 18+ | ✅ if you're a student |
+| **Oracle Always Free** | 2 Arm OCPU/12GB + 2 micro VMs, **10TB egress/mo**, US home region | Yes — verification only; **prepaid/virtual cards excluded** | ✅ the best free proxy host (egress!) |
+| **Google e2-micro** | 1 VM forever, 3 US regions | Yes | ⚠️ only **1GB egress/mo** — too small for a proxy |
+| **Serv00** | 512MB shared FreeBSD hosting, email-only signup | None | ⚠️ shared hosting, must log in every 90 days; not a US exit — verify with the checker |
+| Render / Koyeb / Replit / Codespaces | free app tiers | varies | ❌ HTTP-only or ToS forbids proxies |
+
+**Windscribe note:** Windscribe retired its hosted SOCKS5 servers in 2022 —
+nobody can give you "Windscribe SOCKS5 details" anymore. What it *does* have is
+**Proxy Gateway** (desktop app): runs a local SOCKS5 on your PC on top of the
+free VPN tunnel — your phone's proxy app can use `PC-LAN-IP:port` on the same
+Wi-Fi and exit through the US server. That's a free "details" path if you have a
+computer at home.
+
 ## What each route looks like to a careful site
 
 | | Reads as Boise | IP type | Recognized as… |
